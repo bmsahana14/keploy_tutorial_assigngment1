@@ -1,0 +1,189 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Google Fonts ─────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap');
+
+/* ─── Design Tokens ───────────────────────────── */
+:root {
+  --bg:        #ffffff;
+  --fg:        #0f172a;
+  --muted:     #64748b;
+  --accent:    #f97316;
+  --accent-2:  #fb923c;
+  --card:      rgba(255,255,255,0.88);
+  --border:    rgba(0,0,0,0.07);
+  --shadow:    0 4px 24px rgba(0,0,0,0.06);
+  --grid:      rgba(0,0,0,0.025);
+}
+.dark {
+  --bg:        #060a14;
+  --fg:        #f1f5f9;
+  --muted:     #e2e8f0;
+  --card:      rgba(15,23,42,0.7);
+  --border:    rgba(255,255,255,0.07);
+  --shadow:    0 4px 32px rgba(0,0,0,0.4);
+  --grid:      rgba(255,255,255,0.02);
+}
+
+/* ─── Base ────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Outfit', system-ui, sans-serif;
+  transition: background .4s ease, color .4s ease;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Animated Mesh BG ────────────────────────── */
+.mesh-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  /* Subtle dot grid */
+  background-image:
+    radial-gradient(var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.mesh-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 0% 0%,   rgba(249,115,22,.10) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(251,146,60,.08) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 60% at 50% 20%,  rgba(249,115,22,.05) 0%, transparent 70%);
+  animation: meshPulse 12s ease-in-out infinite alternate;
+}
+.dark .mesh-bg::after {
+  background:
+    radial-gradient(ellipse 55% 45% at 5% 5%,    rgba(249,115,22,.07) 0%, transparent 65%),
+    radial-gradient(ellipse 45% 55% at 95% 95%,  rgba(251,146,60,.06) 0%, transparent 65%);
+}
+@keyframes meshPulse {
+  from { opacity: .6; }
+  to   { opacity: 1; }
+}
+
+/* ─── Glassmorphism ───────────────────────────── */
+.glass {
+  background: var(--card);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+/* ─── Text Gradient ───────────────────────────── */
+.text-gradient {
+  background: linear-gradient(135deg, #f97316 0%, #fb923c 55%, #fbbf24 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Glow box utility ────────────────────────── */
+.box-glow-orange {
+  box-shadow: 0 0 0 1px rgba(249,115,22,0), inset 0 0 0 1px rgba(249,115,22,0);
+  transition: box-shadow .3s ease;
+}
+.box-glow-orange:hover {
+  box-shadow: 0 0 28px rgba(249,115,22,.12), inset 0 0 12px rgba(249,115,22,.04);
+}
+
+/* ─── Code Blocks ─────────────────────────────── */
+pre {
+  position: relative;
+  background: #0d1117 !important;
+  border: 1px solid rgba(249,115,22,.16) !important;
+  border-radius: 14px !important;
+  padding: 0.85rem 1.1rem !important;
+  margin: 0.4rem 0 0.6rem 0 !important;
+  font-size: .82rem !important;
+  line-height: 1.7 !important;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  box-shadow: 0 0 0 1px rgba(249,115,22,.04), 0 6px 20px rgba(0,0,0,.18) !important;
+  transition: border-color .3s, box-shadow .3s;
+}
+pre:hover {
+  border-color: rgba(249,115,22,.32) !important;
+  box-shadow: 0 0 0 1px rgba(249,115,22,.08), 0 12px 40px rgba(0,0,0,.28) !important;
+}
+pre code {
+  color: #e2e8f0 !important;
+  font-weight: 500 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace !important;
+  font-size: 1em !important;
+}
+
+/* inline code */
+:not(pre) > code {
+  color: var(--accent) !important;
+  background: rgba(249,115,22,.09) !important;
+  padding: .15em .5em !important;
+  border-radius: .4em !important;
+  font-size: .84em !important;
+  font-weight: 600 !important;
+  font-family: 'JetBrains Mono', monospace !important;
+}
+
+/* ─── Typography ──────────────────────────────── */
+p    { color: var(--muted); line-height: 1.65; margin-bottom: 0.5rem; margin-top: 0; }
+.dark p { color: #e2e8f0; }
+strong { color: var(--fg); font-weight: 700; }
+a    { color: var(--accent); text-decoration: none; transition: opacity .2s; }
+a:hover { opacity: .8; }
+
+h1, h2, h3, h4 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  color: var(--fg);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Explicitly force heading color in dark mode */
+.dark h1, .dark h2, .dark h3, .dark h4 {
+  color: #f1f5f9;
+}
+
+hr {
+  margin: 1.25rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  opacity: 0.5;
+}
+
+/* ─── Scrollbar ───────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(249,115,22,.25);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(249,115,22,.45); }
+
+/* ─── Selection ───────────────────────────────── */
+::selection {
+  background: rgba(249,115,22,.28);
+  color: #fff;
+}
+
+/* ─── Focus ring ──────────────────────────────── */
+:focus-visible {
+  outline: 2px solid rgba(249,115,22,.6);
+  outline-offset: 3px;
+  border-radius: 6px;
+}

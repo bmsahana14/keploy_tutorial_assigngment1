@@ -1,0 +1,177 @@
+# Automated API Testing with Keploy 🚀
+
+Stop writing mocks by hand. Keploy **records your real API traffic** and replays it as a fully isolated test suite — with zero code changes to your application.
+
+<HeroStats />
+
+<Callout type="info" title="What You'll Build">
+  A complete, production-grade test suite for an **Echo + PostgreSQL URL Shortener** — with **zero manually written mocks or assertions**. Keploy captures your real SQL queries and HTTP calls, then replays them as isolated tests that need no live database.
+</Callout>
+
+---
+
+## ⚡ Why Keploy?
+
+<Features />
+
+---
+
+## 🛠️ Step-by-Step Quickstart 🐧
+
+<StepContainer number={1} title="Install Keploy">
+  Install Keploy on your Linux or WSL system with a single command:
+
+  ```bash
+  curl --silent --location "https://keploy.io/oss/latest" | bash
+  ```
+
+  Verify the installation succeeded:
+
+  ```bash
+  keploy --version
+  ```
+
+  <Callout type="tip" title="Using macOS or Windows?">
+    Keploy runs natively on Linux and WSL2. On macOS/Windows, use Docker. See the [full installation docs](https://keploy.io/docs/server/installation/).
+  </Callout>
+</StepContainer>
+
+<StepContainer number={2} title="Clone the Sample App & Start the Database">
+  Clone the Echo + PostgreSQL URL shortener sample and fetch Go dependencies:
+
+  ```bash
+  git clone https://github.com/keploy/samples-go.git && cd samples-go/echo-sql
+  go mod download
+  ```
+
+  Start PostgreSQL using Docker Compose:
+
+  ```bash
+  docker-compose up postgres
+  ```
+
+  <Callout type="warning" title="Host Configuration Required">
+    Open `main.go` and update the Postgres host on **line 41** from `postgres` → `localhost`. This lets the binary connect to the Docker container from your local machine.
+  </Callout>
+
+  Build the application binary:
+
+  ```bash
+  go build -o echo-psql-url-shortener
+  ```
+</StepContainer>
+
+<StepContainer number={3} title="Start Recording">
+  Launch your binary under Keploy's interceptor. Every outgoing network call (HTTP + SQL) will be captured automatically:
+
+  ```bash
+  sudo -E PATH=$PATH keploy record -c "./echo-psql-url-shortener"
+  ```
+
+  <Callout type="info" title="How it works">
+    Keploy attaches a kernel-level eBPF probe to your process's socket layer. No code changes. No SDK. No proxies.
+  </Callout>
+</StepContainer>
+
+<StepContainer number={4} title="Generate Test Cases via API Calls">
+  While your app is recording, make real API calls — these become your test cases:
+
+  **① Shorten a URL (POST)**
+
+  ```bash
+  curl --request POST \
+    --url http://localhost:8082/url \
+    --header 'content-type: application/json' \
+    --data '{ "url": "https://google.com"}'
+  ```
+
+  Expected response:
+
+  ```json
+  { "ts": 1645540022, "url": "http://localhost:8082/Lhr4BWAi" }
+  ```
+
+  **② Test the redirect (GET)**
+
+  ```bash
+  curl http://localhost:8082/Lhr4BWAi
+  ```
+
+  ✅ Both calls are now captured. Press `Ctrl+C` to stop. A `keploy/` folder now contains your YAML test artifacts and DB mocks.
+</StepContainer>
+
+<StepContainer number={5} title="Replay & Validate — No Database Needed">
+  Run the test suite. Keploy serves all DB responses from YAML — Postgres doesn't even need to be running:
+
+  ```bash
+  sudo -E PATH=$PATH keploy test -c "./echo-psql-url-shortener"
+  ```
+
+  **Expected Output:**
+
+  <Terminal
+    title="keploy test output"
+    lines={[
+      'keploy: [info]  ... starting test run for echo-psql-url-shortener',
+      'keploy: [info]  ... running test-1 for test-set-0',
+      'keploy: [info]  ... result for test-set-0 with test-1: PASSED',
+      'keploy: [info]  ... running test-2 for test-set-0',
+      'keploy: [info]  ... result for test-set-0 with test-2: PASSED',
+      '<===========================>  TESTRUN SUMMARY',
+      '        Tests passed  : 2',
+      '        Tests failed  : 0',
+      '        Total tests   : 2',
+      '<===========================>'
+    ]}
+  />
+
+  🎉 The application thinks it's talking to a live Postgres instance — but it's entirely mocked from YAML.
+</StepContainer>
+
+---
+
+## ⚙️ Traffic Interception Architecture
+
+Keploy operates at the **kernel level using eBPF** (on Linux/WSL). It listens at the socket layer *before* traffic leaves your process — intercepting both HTTP and database calls without any code changes.
+
+<ArchitectureDiagram />
+
+Toggle between **Record** and **Replay** modes to see how Keploy's proxy behaves at each stage.
+
+---
+
+## 📈 Manual Mocking vs Keploy
+
+<ComparisonTable />
+
+---
+
+## 🌍 Community & Next Steps
+
+<div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
+  <div className="glass p-8 rounded-[2rem] flex-1 min-w-[250px] border border-orange-500/5 hover:border-orange-500/50 transition-all group overflow-hidden relative text-left box-glow-orange">
+    <div className="absolute top-0 right-0 w-24 h-24 bg-orange-500/5 rounded-full -mr-12 -mt-12 transition-transform group-hover:scale-150" />
+    <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+      <Github className="w-5 h-5 text-gray-500 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors" /> GitHub
+    </h4>
+    <p className="text-sm text-gray-600 dark:text-slate-400 mb-4 font-normal leading-relaxed">Star the repo, open issues, and contribute to the open-source core.</p>
+    <a href="https://github.com/keploy/keploy" className="text-orange-600 dark:text-orange-400 font-bold hover:underline flex items-center gap-1">
+      Explore Repository <ExternalLink className="w-3 h-3" />
+    </a>
+  </div>
+
+  <div className="glass p-8 rounded-[2rem] flex-1 min-w-[250px] border border-orange-500/5 hover:border-orange-500/50 transition-all group overflow-hidden relative text-left box-glow-orange">
+    <div className="absolute top-0 right-0 w-24 h-24 bg-orange-500/5 rounded-full -mr-12 -mt-12 transition-transform group-hover:scale-150" />
+    <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+      <MessageSquare className="w-5 h-5 text-orange-500" /> Slack
+    </h4>
+    <p className="text-sm text-gray-600 dark:text-slate-400 mb-4 font-normal leading-relaxed">Join the growing developer community for real-time support and updates.</p>
+    <a href="https://keploy.io/slack" className="text-orange-600 dark:text-orange-400 font-bold hover:underline flex items-center gap-1">
+      Join the Workspace <ExternalLink className="w-3 h-3" />
+    </a>
+  </div>
+</div>
+
+---
+
+> Access the full reference at the [official Keploy docs](https://keploy.io/docs/quickstart/samples-echo/).
